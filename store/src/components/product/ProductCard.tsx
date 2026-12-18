@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ProductPrice } from "@/components/product/ProductPrice";
 import type { Product } from "@/lib/actions/products";
+import { getProductPath } from "@/lib/seo";
 
 type ProductCardProps = {
   product: Product;
@@ -16,7 +17,7 @@ export function ProductCard({ product, promoPrice, inverseColors }: ProductCardP
 
   return (
     <article className="group relative flex flex-col">
-      <Link href={`/produto/${product.id}`} className="block">
+      <Link href={getProductPath(product)} className="block">
         {/* Portrait Image Container */}
         <div className="relative aspect-[2/3] overflow-hidden bg-[#F3F4F6]">
           {/* Base Image */}

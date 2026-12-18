@@ -2,9 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ProductPrice } from "@/components/product/ProductPrice";
+import { getProductPath } from "@/lib/seo";
 
 type PromoCardProps = {
   productId: string;
+  slug?: string;
   name: string;
   price: number;
   promoPrice: number;
@@ -13,6 +15,7 @@ type PromoCardProps = {
 
 export function PromoCard({
   productId,
+  slug,
   name,
   price,
   promoPrice,
@@ -20,7 +23,7 @@ export function PromoCard({
 }: PromoCardProps) {
   return (
     <Link
-      href={`/produto/${productId}`}
+      href={getProductPath({ id: productId, slug })}
       className="group overflow-hidden rounded-[1.5rem] bg-white shadow-[0_12px_30px_rgba(98,98,96,0.08)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(98,98,96,0.16)]"
     >
       {/* Image */}
