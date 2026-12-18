@@ -2,13 +2,10 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-
 import Link from "next/link";
-
 import { CheckCircle2 } from "lucide-react";
 
 import { useCartStore } from "@/lib/store/cart";
-import { trackPurchase } from "@/lib/analytics";
 
 type CheckoutConfirmationClientProps = {
   whatsappUrl: string | null;
@@ -20,25 +17,13 @@ export function CheckoutConfirmationClient({
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order");
   const items = useCartStore((state) => state.items);
-  const totalPrice = useCartStore((state) => state.totalPrice);
   const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
     if (items.length > 0) {
-      trackPurchase({
-        id: orderId || "ORDER_" + Date.now(),
-        total: totalPrice,
-        items: items.map(item => ({
-          id: item.id,
-          name: item.displayName,
-          price: item.price,
-          quantity: item.quantity,
-          variant: `${item.variantSize || ""}-${item.variantColor || ""}`
-        })),
-      });
       clearCart();
     }
-  }, [items, totalPrice, clearCart, orderId]);
+  }, [items.length, clearCart]);
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
@@ -48,8 +33,14 @@ export function CheckoutConfirmationClient({
           Encomenda Recebida!
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-brand-charcoal/75">
-          A sua encomenda foi registada com sucesso. Entraremos em contacto brevemente.
+          A sua encomenda foi registada com sucesso. Entraremos em contacto
+          brevemente.
         </p>
+        {orderId ? (
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand-charcoal/50">
+            Referência: {orderId.slice(0, 8)}
+          </p>
+        ) : null}
 
         <div className="mt-8 flex flex-col gap-3">
           {whatsappUrl ? (

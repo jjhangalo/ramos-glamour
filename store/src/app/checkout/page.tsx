@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
 import { createClient } from "@/lib/supabase/server";
 import PageWithHeaderOffset from "@/components/layout/PageWithHeaderOffset";
+
+export const metadata: Metadata = {
+  title: "Finalizar Encomenda",
+  robots: { index: false, follow: false },
+};
 
 export default async function CheckoutPage() {
   const supabase = await createClient();
@@ -10,7 +16,7 @@ export default async function CheckoutPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/");
+    redirect("/carrinho");
   }
 
   const { data: addresses } = await supabase

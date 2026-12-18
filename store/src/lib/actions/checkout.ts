@@ -141,7 +141,20 @@ export async function processCheckout(
         }
       });
  
-    return { success: true as const, orderId: order.id };
+    return {
+      success: true as const,
+      orderId: order.id,
+      total: calculatedTotal,
+      items: processedItems.map((item) => ({
+        id: item.product_id,
+        name: item.product_name,
+        price: item.product_price,
+        quantity: item.quantity,
+        variant: [item.variant_size, item.variant_color]
+          .filter(Boolean)
+          .join("-") || undefined,
+      })),
+    };
   } catch (error) {
     // 5. Compensate — delete the orphaned order on item insertion failure
     console.error(

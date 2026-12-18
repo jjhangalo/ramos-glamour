@@ -6,6 +6,7 @@ import {
   CLARITY_PROJECT_ID,
   COOKIE_CONSENT_KEY,
   GA_TRACKING_ID,
+  isProductionAnalyticsHost,
 } from "@/lib/analytics";
 
 type Consent = "accepted" | "rejected";
@@ -51,9 +52,12 @@ export function CookieConsentBanner() {
     setOverride(value);
   };
 
+  const shouldLoadAnalytics =
+    hydrated && consent === "accepted" && isProductionAnalyticsHost();
+
   return (
     <>
-      {consent === "accepted" && (
+      {shouldLoadAnalytics && (
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${GA_TRACKING_ID}`}
