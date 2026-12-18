@@ -2,7 +2,11 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Script from "next/script";
-import { COOKIE_CONSENT_KEY, GA_TRACKING_ID } from "@/lib/analytics";
+import {
+  CLARITY_PROJECT_ID,
+  COOKIE_CONSENT_KEY,
+  GA_TRACKING_ID,
+} from "@/lib/analytics";
 
 type Consent = "accepted" | "rejected";
 
@@ -64,6 +68,15 @@ export function CookieConsentBanner() {
               gtag('config', '${GA_TRACKING_ID}');
             `}
           </Script>
+          <Script id="microsoft-clarity" strategy="afterInteractive">
+            {`
+              (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");
+            `}
+          </Script>
         </>
       )}
 
@@ -79,8 +92,9 @@ export function CookieConsentBanner() {
                 A sua privacidade
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-brand-midnight/60">
-                Usamos cookies do Google Analytics para perceber como utiliza a
-                nossa loja e onde podemos melhorar. Só os carregamos se aceitar.
+                Usamos cookies do Google Analytics e do Microsoft Clarity para
+                perceber como utiliza a nossa loja e onde podemos melhorar. Só
+                os carregamos se aceitar.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-3">

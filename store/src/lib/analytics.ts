@@ -9,6 +9,8 @@ declare global {
 
 export const GA_TRACKING_ID = "G-G98TS5PDM3";
 
+export const CLARITY_PROJECT_ID = "zv2gygaj9x";
+
 export const COOKIE_CONSENT_KEY = "ramos-glamour-cookie-consent";
 
 // Core tracking function
