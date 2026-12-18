@@ -1,8 +1,25 @@
+import type { Metadata } from "next";
 import { ProductCard } from "@/components/product/ProductCard";
 import { getProducts } from "@/lib/actions/products";
+import { absoluteUrl } from "@/lib/seo";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+
+export const metadata: Metadata = {
+  title: "Novidades de Moda Feminina em Luanda",
+  description:
+    "Conheça os últimos lançamentos da Ramos Glamour em Luanda: novos vestidos, bolsas, calçado feminino e perfumes importados com entrega ao domicílio.",
+  alternates: {
+    canonical: "/novidades",
+  },
+  openGraph: {
+    title: "Novidades de Moda Feminina em Luanda | Ramos Glamour",
+    description:
+      "Os últimos lançamentos de moda feminina, acessórios e perfumes da Ramos Glamour em Luanda, Angola.",
+    url: absoluteUrl("/novidades"),
+  },
+};
 
 export default async function NovidadesPage() {
   // Fetch the latest 16 products

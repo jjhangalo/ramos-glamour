@@ -1,30 +1,109 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { ProductCard } from "@/components/product/ProductCard";
-import { getCategories, getFeaturedProducts } from "@/lib/actions/products";
+import { getCategories, getProducts } from "@/lib/actions/products";
+import {
+  SITE_URL,
+  absoluteUrl,
+  formatAngolaPhone,
+  getSocialLinks,
+  getWhatsAppNumber,
+} from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { ParallaxImage } from "@/components/ui/ParallaxImage";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
+export const metadata: Metadata = {
+  title: {
+    absolute:
+      "Ramos Glamour | Boutique de Moda Feminina, Perfumes e Acessórios em Luanda",
+  },
+  description:
+    "Explore a Ramos Glamour em Luanda, Angola: vestidos, calçado feminino, bolsas, acessórios e perfumes originais (Jean Paul Gaultier, Lancôme) com entrega ao domicílio.",
+  alternates: {
+    canonical: "/",
+  },
+};
+
 export default async function Home() {
-  const [featuredProducts, categories] = await Promise.all([
-    getFeaturedProducts(),
+  const [allProducts, categories] = await Promise.all([
+    getProducts({ limit: 24 }),
     getCategories(),
   ]);
 
-  const rootCategories = categories.filter((c) => !c.parent_id);
+  const featuredProducts = allProducts.slice(0, 4);
+  const populatedCategoryIds = new Set<string>();
+  for (const product of allProducts) {
+    for (const category of product.categories) {
+      populatedCategoryIds.add(category.id);
+    }
+  }
+
+  const rootCategories = categories.filter(
+    (c) => !c.parent_id && populatedCategoryIds.has(c.id),
+  );
   const hasProducts = featuredProducts.length > 0;
   const hasCategories = rootCategories.length > 0;
 
+  const whatsappDigits = getWhatsAppNumber();
+  const socialUrls = getSocialLinks().map((item) => item.href);
+
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "ClothingStore",
+      name: "Ramos Glamour",
+      url: SITE_URL,
+      logo: absoluteUrl("/logo-gold.png"),
+      image: absoluteUrl("/hero.png"),
+      description:
+        "Boutique online de moda feminina de luxo, calçado, bolsas e perfumes originais em Luanda, Angola.",
+      email: "geral@ramosglamour.com",
+      ...(whatsappDigits
+        ? { telephone: formatAngolaPhone(whatsappDigits) }
+        : {}),
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Luanda",
+        addressCountry: "AO",
+      },
+      areaServed: {
+        "@type": "AdministrativeArea",
+        name: "Luanda, Angola",
+      },
+      currenciesAccepted: "AOA",
+      priceRange: "12.000 Kz - 40.000 Kz",
+      ...(socialUrls.length > 0 ? { sameAs: socialUrls } : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "Ramos Glamour",
+      url: SITE_URL,
+      inLanguage: "pt-AO",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/catalogo?busca={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
+
   return (
     <main className="flex flex-1 flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
       {/* ── Full-Bleed Cinematic Hero ───────────────────────────────── */}
       <section className="relative h-[90vh] w-full overflow-hidden grain-overlay">
         <ParallaxImage
           src="/hero.png"
-          alt="Ramos Glamour - Coleção de Luxo"
+          alt="Ramos Glamour - Boutique de Moda Feminina de Luxo em Luanda"
           fill
           className="object-cover"
           priority
@@ -34,10 +113,11 @@ export default async function Home() {
         <div className="absolute inset-0 bg-brand-midnight/20 z-20" />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-brand-white z-30">
           <p className="mb-6 animate-fade-in text-[10px] font-bold uppercase tracking-[0.4em] md:text-xs">
-            Ramos Glamour
+            Ramos Glamour · Luanda, Angola
           </p>
           <h1 className="heading-luxury mb-8 max-w-4xl animate-slide-up text-5xl font-light leading-[1.1] md:text-8xl">
-            A Essência da <br /> <span className="italic font-serif">Elegância Feminina</span>
+            A Essência da <br />{" "}
+            <span className="italic font-serif">Elegância Feminina</span>
           </h1>
           <Link
             href="/catalogo"
@@ -47,11 +127,13 @@ export default async function Home() {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
-        
+
         {/* Scroll Indicator */}
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2">
           <div className="flex flex-col items-center gap-4">
-            <span className="text-[9px] font-bold tracking-[0.3em] text-brand-white/60">SCROLL</span>
+            <span className="text-[9px] font-bold tracking-[0.3em] text-brand-white/60">
+              SCROLL
+            </span>
             <div className="h-12 w-[1px] bg-gradient-to-b from-brand-white/60 to-transparent" />
           </div>
         </div>
@@ -70,38 +152,39 @@ export default async function Home() {
               </h2>
             </div>
 
-            <div className="grid gap-12 md:grid-cols-3">
-              {rootCategories.slice(0, 3).map((category, index) => {
-                const productWithImage = featuredProducts.find((p) =>
-                  p.categories.some((c) => c.slug === category.slug)
+            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+              {rootCategories.map((category, index) => {
+                const productWithImage = allProducts.find((p) =>
+                  p.categories.some((c) => c.slug === category.slug),
                 );
+                const coverUrl =
+                  productWithImage?.images[0]?.url ?? "/hero.png";
 
                 return (
                   <Link
                     key={category.id}
-                    href={`/catalogo?categoria=${encodeURIComponent(category.slug)}`}
+                    href={`/categorias/${category.slug}`}
                     className={cn(
                       "group relative overflow-hidden transition-all duration-700",
-                      index === 1 ? "md:translate-y-12" : ""
+                      index % 2 === 1 ? "lg:translate-y-8" : "",
                     )}
                   >
-                    <div className="relative aspect-[2/3] overflow-hidden">
+                    <div className="relative aspect-[2/3] overflow-hidden bg-[#F3F4F6]">
                       <Image
-                        src={
-                          productWithImage?.images[0]?.url ??
-                          "https://picsum.photos/seed/cat-fallback/600/900"
-                        }
-                        alt={category.name}
+                        src={coverUrl}
+                        alt={`${category.name} — Ramos Glamour Luanda`}
                         fill
                         className="object-cover transition duration-1000 group-hover:scale-110"
-                        sizes="(max-width: 768px) 100vw, 33vw"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       />
                       <div className="absolute inset-0 bg-brand-midnight/10 transition-opacity group-hover:opacity-30" />
                     </div>
                     <div className="mt-6 text-center">
-                      <h3 className="heading-luxury text-2xl font-light">{category.name}</h3>
+                      <h3 className="heading-luxury text-2xl font-light">
+                        {category.name}
+                      </h3>
                       <p className="mt-2 text-[10px] font-semibold tracking-[0.2em] text-brand-midnight/40 transition-colors group-hover:text-brand-gold">
-                        VER TUDO
+                        EXPLORAR COLEÇÃO
                       </p>
                     </div>
                   </Link>
@@ -135,7 +218,7 @@ export default async function Home() {
 
           {hasProducts ? (
             <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-4 lg:grid-cols-4">
-              {featuredProducts.slice(0, 4).map((product) => (
+              {featuredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} inverseColors />
               ))}
             </div>
@@ -153,15 +236,16 @@ export default async function Home() {
       <section className="py-24 text-center">
         <ScrollReveal className="mx-auto max-w-3xl px-6">
           <p className="heading-luxury text-3xl font-light leading-relaxed md:text-5xl">
-            &quot;A verdadeira elegância está no <span className="italic text-brand-gold">detalhe</span>, no toque de seda e na confiança de ser única.&quot;
+            &quot;A verdadeira elegância está no{" "}
+            <span className="italic text-brand-gold">detalhe</span>, no toque de
+            seda e na confiança de ser única.&quot;
           </p>
           <div className="mt-12 h-12 w-[1px] bg-brand-gold mx-auto" />
           <p className="mt-8 text-[10px] font-bold uppercase tracking-[0.4em] text-brand-midnight/60">
-            Ramos Glamour — Desde 2024
+            Ramos Glamour — Boutique Digital em Luanda Desde 2024
           </p>
         </ScrollReveal>
       </section>
     </main>
   );
 }
-

@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getDashboardData, getProfile } from "@/lib/actions/profile";
 import { ProfileIdentity } from "@/components/profile/ProfileIdentity";
 import { ProfileNav } from "@/components/profile/ProfileNav";
+
+export const metadata: Metadata = {
+  title: "O Meu Perfil",
+  robots: { index: false, follow: false },
+};
 
 export default async function ProfileLayout({
   children,
