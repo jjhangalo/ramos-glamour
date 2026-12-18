@@ -79,9 +79,8 @@ export function CookieConsentBanner() {
                 A sua privacidade
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-brand-midnight/60">
-                Utilizamos cookies analíticos (Google Analytics) para compreender
-                como utiliza a nossa loja e melhorar a sua experiência. Só
-                carregamos essas ferramentas depois do seu consentimento.
+                Usamos cookies do Google Analytics para perceber como utiliza a
+                nossa loja e onde podemos melhorar. Só os carregamos se aceitar.
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-3">
