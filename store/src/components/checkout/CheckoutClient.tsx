@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
@@ -51,7 +51,7 @@ const emptyManualAddress: ManualAddress = {
 
 function formatAddress(address: StoredAddress | ManualAddress | null | undefined) {
   if (!address) {
-    return "Select an address to continue.";
+    return "Selecione uma morada para continuar.";
   }
 
   return [
@@ -76,9 +76,11 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
   const [notes, setNotes] = useState("");
   const [manualAddress, setManualAddress] =
     useState<ManualAddress>(emptyManualAddress);
+  const trackedCheckoutRef = useRef(false);
 
   useEffect(() => {
-    if (items.length > 0) {
+    if (items.length > 0 && !trackedCheckoutRef.current) {
+      trackedCheckoutRef.current = true;
       trackBeginCheckout(
         items.map((item) => ({
           id: item.id,
@@ -87,7 +89,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           quantity: item.quantity,
           variant: `${item.variantSize || ""}-${item.variantColor || ""}`,
         })),
-        totalPrice
+        totalPrice,
       );
     }
   }, [items, totalPrice]);
@@ -95,9 +97,11 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
   if (items.length === 0) {
     return (
       <section className="rounded-[2rem] bg-white/85 px-6 py-16 text-center shadow-[0_16px_35px_rgba(98,98,96,0.08)]">
-        <h2 className="heading-luxury text-3xl font-light mb-4">Your cart is empty</h2>
+        <h2 className="heading-luxury text-3xl font-light mb-4">
+          O seu carrinho está vazio
+        </h2>
         <p className="text-[11px] font-medium tracking-widest text-brand-midnight/40 uppercase">
-          Add some items to your cart before proceeding to checkout.
+          Adicione peças ao carrinho antes de avançar para o checkout.
         </p>
         <button
           type="button"
@@ -106,7 +110,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           }}
           className="mt-8 rounded-full bg-brand-midnight px-10 py-5 text-[11px] font-bold tracking-[0.2em] text-brand-white transition-all hover:bg-brand-midnight/90 active:scale-95 shadow-xl shadow-brand-midnight/10 touch-manipulation"
         >
-          EXPLORE CATALOG
+          EXPLORAR CATÁLOGO
         </button>
       </section>
     );
@@ -123,10 +127,10 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           </span>
           <div>
             <h2 className="text-2xl font-semibold text-brand-charcoal">
-              Order Review
+              Revisão da Encomenda
             </h2>
             <p className="text-sm text-brand-charcoal/70">
-              Confirm your items before proceeding.
+              Confirme os seus artigos antes de prosseguir.
             </p>
           </div>
         </div>
@@ -158,7 +162,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           className="mt-6 inline-flex items-center gap-3 rounded-full border border-brand-charcoal px-6 py-3.5 text-[10px] font-bold tracking-[0.2em] text-brand-charcoal transition hover:bg-brand-bg active:bg-brand-midnight/5 touch-manipulation"
         >
           <Pencil className="h-4 w-4" />
-          EDIT IN CART
+          EDITAR NO CARRINHO
         </button>
       </section>
 
@@ -169,10 +173,10 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           </span>
           <div>
             <h2 className="text-2xl font-semibold text-brand-charcoal">
-              Delivery Address
+              Morada de Entrega
             </h2>
             <p className="text-sm text-brand-charcoal/70">
-              Select a saved address or use a new one.
+              Selecione uma morada guardada ou indique uma nova.
             </p>
           </div>
         </div>
@@ -197,7 +201,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   }`}
                 >
                   <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-brand-charcoal/40">
-                    {address.label ?? "Saved Address"}
+                    {address.label ?? "Morada Guardada"}
                   </p>
                   <p className="mt-4 font-bold text-brand-charcoal">
                     {address.recipient_name ?? userName}
@@ -216,7 +220,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           </div>
         ) : (
           <div className="rounded-[1.5rem] border border-dashed border-brand-charcoal/20 bg-brand-white/70 px-5 py-8">
-            <p className="text-brand-charcoal">No saved addresses</p>
+            <p className="text-brand-charcoal">Sem moradas guardadas</p>
             <button
               type="button"
               onClick={() => {
@@ -224,7 +228,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
               }}
               className="mt-6 rounded-full border border-brand-charcoal/15 px-8 py-4 text-[10px] font-bold tracking-[0.2em] text-brand-charcoal transition hover:bg-brand-bg active:bg-brand-midnight/5 touch-manipulation"
             >
-              ADD ADDRESS
+              ADICIONAR MORADA
             </button>
           </div>
         )}
@@ -238,7 +242,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
             }}
             className="rounded-full border border-brand-charcoal/15 px-8 py-4 text-[10px] font-bold tracking-[0.2em] text-brand-charcoal transition hover:bg-brand-bg active:bg-brand-midnight/5 touch-manipulation"
           >
-            {useManualAddress ? "CANCEL" : "USE ANOTHER ADDRESS"}
+            {useManualAddress ? "CANCELAR" : "USAR OUTRA MORADA"}
           </button>
         </div>
 
@@ -252,7 +256,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   recipient_name: event.target.value,
                 }));
               }}
-              placeholder="Recipient name"
+              placeholder="Nome do destinatário"
               className="rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
             <input
@@ -263,7 +267,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   phone: event.target.value,
                 }));
               }}
-              placeholder="Phone"
+              placeholder="Telefone / WhatsApp"
               className="rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
             <input
@@ -274,7 +278,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   province: event.target.value,
                 }));
               }}
-              placeholder="Province"
+              placeholder="Província"
               className="rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
             <input
@@ -285,7 +289,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   city: event.target.value,
                 }));
               }}
-              placeholder="City"
+              placeholder="Município / Cidade"
               className="rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
             <input
@@ -296,7 +300,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   neighborhood: event.target.value,
                 }));
               }}
-              placeholder="Neighborhood"
+              placeholder="Bairro"
               className="rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
             <input
@@ -307,7 +311,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   street: event.target.value,
                 }));
               }}
-              placeholder="Street"
+              placeholder="Rua"
               className="rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
             <textarea
@@ -318,7 +322,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                   reference: event.target.value,
                 }));
               }}
-              placeholder="Reference point"
+              placeholder="Ponto de referência"
               className="md:col-span-2 min-h-28 rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
             />
           </div>
@@ -332,10 +336,10 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
           </span>
           <div>
             <h2 className="text-2xl font-semibold text-brand-charcoal">
-              Confirmation
+              Confirmação
             </h2>
             <p className="text-sm text-brand-charcoal/70">
-              Review final details before confirming your order.
+              Revise os detalhes finais antes de confirmar a sua encomenda.
             </p>
           </div>
         </div>
@@ -343,7 +347,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
           <div className="space-y-5">
             <div>
-              <h3 className="text-lg font-semibold text-brand-charcoal">Items</h3>
+              <h3 className="text-lg font-semibold text-brand-charcoal">Artigos</h3>
               <div className="mt-3 space-y-3">
                 {items.map((item) => (
                   <div
@@ -365,7 +369,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold text-brand-charcoal">Address</h3>
+              <h3 className="text-lg font-semibold text-brand-charcoal">Morada</h3>
               <div className="mt-3 rounded-2xl border border-brand-charcoal/10 bg-brand-white/70 px-4 py-4 text-sm leading-6 text-brand-charcoal/80">
                 {useManualAddress
                   ? formatAddress(manualAddress)
@@ -378,7 +382,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                 htmlFor="checkout-notes"
                 className="text-lg font-semibold text-brand-charcoal"
               >
-                Optional Notes
+                Notas Opcionais
               </label>
               <textarea
                 id="checkout-notes"
@@ -386,7 +390,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                 onChange={(event) => {
                   setNotes(event.target.value);
                 }}
-                placeholder="E.g.: preferred delivery time, special instructions..."
+                placeholder="Ex.: horário preferencial de entrega, instruções especiais..."
                 className="mt-3 min-h-28 w-full rounded-2xl border border-brand-charcoal/15 bg-brand-white px-4 py-3 outline-none transition focus:border-brand-olive"
               />
             </div>
@@ -394,13 +398,13 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
 
           <aside className="rounded-[1.5rem] bg-brand-bg/60 p-5">
             <div className="flex items-center justify-between text-brand-charcoal">
-              <span>Order Total</span>
+              <span>Total da Encomenda</span>
               <span className="text-2xl font-semibold">
                 {formatPrice(totalPrice)}
               </span>
             </div>
             <p className="mt-3 text-sm text-brand-charcoal/70">
-              Confirmation creates the order, prepares notifications, and generates a WhatsApp link for tracking.
+              A confirmação regista a encomenda, prepara as notificações e permite acompanhar o estado da entrega.
             </p>
             <div className="mt-8">
               <CheckoutButton
@@ -415,7 +419,7 @@ export function CheckoutClient({ addresses, userName }: CheckoutClientProps) {
                 )}
                 addressId={useManualAddress ? null : selectedAddressId}
                 notes={notes}
-                label="COMPLETE PURCHASE"
+                label="FINALIZAR ENCOMENDA"
               />
             </div>
           </aside>

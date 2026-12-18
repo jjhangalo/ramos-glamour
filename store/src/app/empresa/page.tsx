@@ -1,5 +1,22 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { absoluteUrl } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "Sobre a Marca — Boutique de Luxo em Luanda",
+  description:
+    "Conheça o manifesto e a curadoria da Ramos Glamour, boutique digital de moda feminina, bolsas, calçado e perfumes de luxo em Luanda, Angola.",
+  alternates: {
+    canonical: "/empresa",
+  },
+  openGraph: {
+    title: "Sobre a Ramos Glamour | Boutique de Luxo em Luanda",
+    description:
+      "A essência, os materiais e a curadoria exclusiva da Ramos Glamour em Luanda, Angola.",
+    url: absoluteUrl("/empresa"),
+  },
+};
 
 export default function EmpresaPage() {
   const sectionBackgrounds = {

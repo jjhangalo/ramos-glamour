@@ -1,13 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
+import { NewsletterForm } from "@/components/layout/NewsletterForm";
+import { getSocialLinks, getWhatsAppNumber } from "@/lib/seo";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const whatsappDigits = getWhatsAppNumber();
+  const socialLinks = getSocialLinks();
 
   const shopLinks = [
     { href: "/catalogo", label: "Colecções" },
     { href: "/novidades", label: "Novidades" },
-    { href: "/catalogo?promo=true", label: "Promoções" },
+    { href: "/categorias/roupa-feminina", label: "Roupa Feminina" },
+    { href: "/categorias/calcados", label: "Calçados" },
+    { href: "/categorias/acessorios", label: "Acessórios & Bolsas" },
+    { href: "/categorias/beleza", label: "Perfumes & Beleza" },
   ];
 
   const brandLinks = [
@@ -34,13 +41,17 @@ export function Footer() {
               </div>
             </Link>
             <p className="text-[11px] leading-relaxed tracking-widest text-brand-white/50 max-w-xs">
-              Elevando a essência feminina através de colecções exclusivas e curadoria de luxo. A sua boutique digital de referência em Angola.
+              Elevando a essência feminina através de colecções exclusivas e
+              curadoria de luxo. A sua boutique digital de referência em Luanda,
+              Angola.
             </p>
           </div>
 
           {/* Column 2: Shop */}
           <div className="space-y-8">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">LOJA</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">
+              LOJA
+            </h3>
             <ul className="space-y-4">
               {shopLinks.map((link) => (
                 <li key={link.href}>
@@ -57,7 +68,9 @@ export function Footer() {
 
           {/* Column 3: Brand */}
           <div className="space-y-8">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">INSTITUCIONAL</h3>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">
+              INSTITUCIONAL
+            </h3>
             <ul className="space-y-4">
               {brandLinks.map((link) => (
                 <li key={link.href}>
@@ -74,16 +87,13 @@ export function Footer() {
 
           {/* Column 4: Newsletter/Contact */}
           <div className="space-y-8">
-            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">NEWSLETTER</h3>
-            <p className="text-[11px] text-brand-white/40 tracking-widest">Subscreva para receber as nossas colecções exclusivas.</p>
-            <div className="flex border-b border-brand-white/20 py-2">
-              <input 
-                type="email" 
-                placeholder="EMAIL@EXEMPLO.COM" 
-                className="bg-transparent text-[10px] tracking-[0.2em] outline-none flex-1 placeholder:text-brand-white/20"
-              />
-              <button className="text-[10px] font-bold tracking-[0.2em] text-brand-gold">OK</button>
-            </div>
+            <h3 className="text-[10px] font-bold uppercase tracking-[0.3em]">
+              NEWSLETTER
+            </h3>
+            <p className="text-[11px] text-brand-white/40 tracking-widest">
+              Subscreva para receber as nossas colecções exclusivas.
+            </p>
+            <NewsletterForm whatsappDigits={whatsappDigits} />
           </div>
         </div>
 
@@ -93,8 +103,27 @@ export function Footer() {
             © {currentYear} RAMOS GLAMOUR. TODOS OS DIREITOS RESERVADOS.
           </p>
           <div className="flex gap-8">
-            <span className="text-[9px] font-bold tracking-[0.2em] text-brand-white/20 transition-colors hover:text-brand-white cursor-pointer">INSTAGRAM</span>
-            <span className="text-[9px] font-bold tracking-[0.2em] text-brand-white/20 transition-colors hover:text-brand-white cursor-pointer">FACEBOOK</span>
+            {socialLinks.map((social) => (
+              <a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[9px] font-bold tracking-[0.2em] text-brand-white/40 transition-colors hover:text-brand-white"
+              >
+                {social.label}
+              </a>
+            ))}
+            {whatsappDigits && (
+              <a
+                href={`https://wa.me/${whatsappDigits}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[9px] font-bold tracking-[0.2em] text-brand-white/40 transition-colors hover:text-brand-white"
+              >
+                WHATSAPP
+              </a>
+            )}
           </div>
         </div>
       </div>

@@ -90,10 +90,21 @@ export function ProductDetailView({ product, promoPrice }: ProductDetailViewProp
   return (
     <div className="mx-auto max-w-[1400px] px-6 lg:px-12 py-12 lg:py-24">
       {/* Breadcrumbs */}
-      <nav className="mb-12 flex flex-wrap items-center gap-y-4 gap-x-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-midnight/40">
+      <nav aria-label="Breadcrumb" className="mb-12 flex flex-wrap items-center gap-y-4 gap-x-2 text-[10px] font-bold uppercase tracking-[0.2em] text-brand-midnight/40">
         <Link href="/" className="px-1 py-2 hover:text-brand-midnight transition-colors">INÍCIO</Link>
         <ChevronRight className="h-3 w-3 shrink-0" />
         <Link href="/catalogo" className="px-1 py-2 hover:text-brand-midnight transition-colors">CATÁLOGO</Link>
+        {product.categories?.[0] && (
+          <>
+            <ChevronRight className="h-3 w-3 shrink-0" />
+            <Link
+              href={`/categorias/${product.categories[0].slug}`}
+              className="px-1 py-2 hover:text-brand-midnight transition-colors"
+            >
+              {product.categories[0].name}
+            </Link>
+          </>
+        )}
         <ChevronRight className="h-3 w-3 shrink-0" />
         <span className="px-1 py-2 text-brand-midnight">{product.name}</span>
       </nav>
@@ -161,9 +172,18 @@ export function ProductDetailView({ product, promoPrice }: ProductDetailViewProp
         {/* Right: Sticky Info Section */}
         <div className="lg:sticky lg:top-32 space-y-10">
           <div className="space-y-4">
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-gold">
-              {product.categories?.[0]?.name ?? "COLECÇÃO EXCLUSIVA"}
-            </p>
+            {product.categories?.[0] ? (
+              <Link
+                href={`/categorias/${product.categories[0].slug}`}
+                className="inline-block text-[10px] font-bold uppercase tracking-[0.3em] text-brand-gold hover:text-brand-midnight transition-colors"
+              >
+                {product.categories[0].name}
+              </Link>
+            ) : (
+              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-gold">
+                COLECÇÃO EXCLUSIVA
+              </p>
+            )}
             <h1 className="heading-luxury text-4xl font-light md:text-6xl">
               {product.name}
             </h1>

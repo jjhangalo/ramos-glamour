@@ -1,30 +1,67 @@
+import { getPopulatedCategories, getProducts } from "@/lib/actions/products";
+import { SITE_URL, getProductPath } from "@/lib/seo";
+
+export const revalidate = 3600;
+
 export async function GET() {
+  const [categories, products] = await Promise.all([
+    getPopulatedCategories().catch(() => []),
+    getProducts().catch(() => []),
+  ]);
+
+  const categoryLines =
+    categories.length > 0
+      ? categories
+          .map((cat) => `- **${cat.name}**: ${SITE_URL}/categorias/${cat.slug}`)
+          .join("\n")
+      : "- Disponíveis em /catalogo";
+
+  const productLines =
+    products.length > 0
+      ? products
+          .map((p) => {
+            const effectivePrice = p.promo_price ?? p.price;
+            const formatted = new Intl.NumberFormat("pt-AO").format(
+              effectivePrice,
+            );
+            return `- **${p.name}** (${formatted} Kz): ${SITE_URL}${getProductPath(p)}`;
+          })
+          .join("\n")
+      : "- Ver catálogo atualizado em /catalogo";
+
   const content = `# Ramos Glamour
-Ramos Glamour é uma boutique de luxo sediada em Luanda, Angola, focada em moda feminina e acessórios de alta qualidade. A marca destaca-se pela curadoria de peças que combinam elegância clássica com tendências contemporâneas.
+Ramos Glamour é uma boutique online de luxo sediada em Luanda, Angola, focada em moda feminina, calçado, bolsas, acessórios e perfumes originais.
 
 ## Contexto
-Plataforma de e-commerce especializada no mercado angolano. O catálogo inclui vestuário feminino, malas, calçado e acessórios sofisticados.
+Plataforma de e-commerce especializada no mercado angolano com entregas ao domicílio em Luanda.
 
-## Estrutura de URLs
-- **Página Inicial**: /
-- **Catálogo Geral**: /catalogo
-- **Produtos**: /produtos/[slug] - Páginas de detalhe de cada peça com especificações técnicas e imagens.
-- **Categorias**: /categorias/[slug] - Listagem de produtos filtrada por tipo de peça ou coleção.
-- **Novidades**: /novidades - Últimos lançamentos do inventário.
-- **Empresa**: /empresa - Informações sobre a marca e manifesto.
-- **Contacto**: /contacto - Canais de suporte e localização.
+## Páginas Principais
+- **Página Inicial**: ${SITE_URL}/
+- **Catálogo Geral**: ${SITE_URL}/catalogo
+- **Novidades**: ${SITE_URL}/novidades
+- **Sobre a Marca**: ${SITE_URL}/empresa
+- **Contacto**: ${SITE_URL}/contacto
+- **Termos, Envios e Devoluções**: ${SITE_URL}/termos
+
+## Categorias Ativas
+${categoryLines}
+
+## Peças em Catálogo
+${productLines}
 
 ## Dados Técnicos
-- **Moeda**: Kwanza (AOA).
-- **Pagamentos**: Suporte a pagamentos locais e transferências.
-- **Logística**: Entregas em domicílio em toda a província de Luanda.
+- **Moeda**: Kwanza (AOA / Kz).
+- **Pagamentos**: Pagamentos locais e transferências em Angola.
+- **Logística**: Entregas ao domicílio em Luanda e território nacional (2 a 5 dias úteis).
+- **Devoluções**: Gratuitas num prazo de 14 dias.
 - **Stock**: Inventário atualizado em tempo real.
 
-Sitemap: https://ramosglamour.com/sitemap.xml`;
+Sitemap: ${SITE_URL}/sitemap.xml`;
 
   return new Response(content, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }

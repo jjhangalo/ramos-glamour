@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { processCheckout, type CartItem } from "@/lib/actions/checkout";
+import { trackPurchase } from "@/lib/analytics";
 import { useCartStore } from "@/lib/store/cart";
 import { cn } from "@/lib/utils";
 
@@ -46,7 +47,12 @@ export function CheckoutButton({
         const result = await processCheckout(items, addressId, notes);
 
         if (result.success) {
-          // Only clear cart after confirmed server success
+          // Track server-verified purchase BEFORE clearing cart & navigating
+          trackPurchase({
+            id: result.orderId,
+            total: result.total,
+            items: result.items,
+          });
           clearCart();
           toast.success("Encomenda efetuada com sucesso!");
           router.push(`/checkout/confirmacao?order=${result.orderId}`);

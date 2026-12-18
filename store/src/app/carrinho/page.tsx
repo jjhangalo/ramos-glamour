@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { CartPageClient } from "@/components/cart/CartPageClient";
 import PageWithHeaderOffset from "@/components/layout/PageWithHeaderOffset";
+
+export const metadata: Metadata = {
+  title: "Carrinho de Compras",
+  robots: { index: false, follow: false },
+};
 
 export default function CartPage() {
   return (

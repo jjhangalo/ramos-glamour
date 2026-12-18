@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
-import { ProductDetailView } from "@/components/product/ProductDetailView";
 import { getProduct } from "@/lib/actions/products";
+import { getProductPath } from "@/lib/seo";
 
 type ProductPageProps = {
   params: Promise<{
@@ -9,19 +9,15 @@ type ProductPageProps = {
   }>;
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function ProductPage({ params }: ProductPageProps) {
+export default async function LegacyProductRedirectPage({
+  params,
+}: ProductPageProps) {
   const { id } = await params;
   const product = await getProduct(id);
 
-  if (!product) {
+  if (!product || !product.is_active) {
     notFound();
   }
 
-  return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-      <ProductDetailView product={product} />
-    </main>
-  );
+  permanentRedirect(getProductPath(product));
 }

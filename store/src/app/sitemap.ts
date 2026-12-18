@@ -1,47 +1,45 @@
-import { MetadataRoute } from "next";
-import { getCategories, getProducts } from "@/lib/actions/products";
+import type { MetadataRoute } from "next";
+import { getPopulatedCategories, getProducts } from "@/lib/actions/products";
+import { SITE_URL, getProductPath } from "@/lib/seo";
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://ramosglamour.com";
+  const now = new Date();
 
-  // Static Pages
-  const staticPages = [
-    "",
-    "/catalogo",
-    "/novidades",
-    "/empresa",
-    "/contacto",
-  ].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: "daily" as const,
-    priority: route === "" ? 1 : 0.8,
+  const staticPages: MetadataRoute.Sitemap = [
+    { route: "", priority: 1, changeFrequency: "daily" },
+    { route: "/catalogo", priority: 0.9, changeFrequency: "daily" },
+    { route: "/novidades", priority: 0.85, changeFrequency: "daily" },
+    { route: "/empresa", priority: 0.6, changeFrequency: "monthly" },
+    { route: "/contacto", priority: 0.6, changeFrequency: "monthly" },
+    { route: "/termos", priority: 0.4, changeFrequency: "yearly" },
+  ].map(({ route, priority, changeFrequency }) => ({
+    url: `${SITE_URL}${route}`,
+    lastModified: now,
+    changeFrequency: changeFrequency as MetadataRoute.Sitemap[number]["changeFrequency"],
+    priority,
   }));
 
   try {
     const [categories, products] = await Promise.all([
-      getCategories(),
+      getPopulatedCategories(),
       getProducts(),
     ]);
 
-    const categoryPages = categories.map((category) => ({
-      url: `${baseUrl}/categorias/${category.slug}`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
+    const categoryPages: MetadataRoute.Sitemap = categories.map((category) => ({
+      url: `${SITE_URL}/categorias/${category.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.8,
     }));
 
-    const productPages = products.map((product) => ({
-      url: `${baseUrl}/produtos/${product.id}`, // Fallback to ID if slug not yet fully implemented in DB
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
+    const productPages: MetadataRoute.Sitemap = products.map((product) => ({
+      url: `${SITE_URL}${getProductPath(product)}`,
+      lastModified: new Date(product.created_at),
+      changeFrequency: "weekly",
       priority: 0.9,
     }));
-
-    // If we have slugs for products in the future, we should use them.
-    // For now, based on current implementation, we use /produtos/[slug] 
-    // but getProducts might not return slugs yet. 
-    // I'll stick to the requested /produtos/[slug] format if possible.
 
     return [...staticPages, ...categoryPages, ...productPages];
   } catch (error) {

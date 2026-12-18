@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
-import Script from "next/script";
 import { Header } from "@/components/layout/Header";
+import { CookieConsentBanner } from "@/components/layout/CookieConsentBanner";
 import { Footer } from "@/components/layout/Footer";
-import { SplashScreen } from "@/components/layout/SplashScreen";
 import { CartPreservedToast } from "@/components/auth/CartPreservedToast";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { PushInitializer } from "@/components/notifications/PushInitializer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -28,18 +28,17 @@ export const viewport: Viewport = {
   themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ramosglamour.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Ramos Glamour | Moda e Elegância em Luanda",
+    default: "Ramos Glamour | Boutique de Moda Feminina, Perfumes e Acessórios em Luanda",
     template: "%s | Ramos Glamour",
   },
-  description: "Ramos Glamour - A sua boutique de luxo em Luanda. Descubra uma coleção exclusiva de moda feminina, acessórios e peças sofisticadas para realçar a sua elegância e estilo único.",
-  manifest: "/manifest.json",
+  description:
+    "Ramos Glamour — A sua boutique online de luxo em Luanda, Angola. Vestidos, calçado feminino, bolsas, acessórios e perfumes originais com entrega ao domicílio em Luanda.",
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -51,10 +50,26 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_AO",
-    url: "https://ramosglamour.com",
+    url: SITE_URL,
     siteName: "Ramos Glamour",
-    title: "Ramos Glamour | Moda e Elegância em Luanda",
-    description: "Ramos Glamour - A sua boutique de luxo em Luanda. Descubra uma coleção exclusiva de moda feminina, acessórios e peças sofisticadas.",
+    title: "Ramos Glamour | Boutique de Moda Feminina, Perfumes e Acessórios em Luanda",
+    description:
+      "Descubra vestidos, calçado, malas e perfumes originais na Ramos Glamour. Curadoria exclusiva com entregas em Luanda, Angola.",
+    images: [
+      {
+        url: "/hero.png",
+        width: 1200,
+        height: 630,
+        alt: "Ramos Glamour — Boutique de Luxo em Luanda",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ramos Glamour | Moda Feminina, Perfumes e Acessórios em Luanda",
+    description:
+      "Boutique online de luxo em Luanda, Angola. Vestidos, bolsas, calçado e perfumes com entrega ao domicílio.",
+    images: ["/hero.png"],
   },
   robots: {
     index: true,
@@ -75,29 +90,16 @@ export default function RootLayout({
       <head>
         <meta charSet="utf-8" />
         <meta name="apple-mobile-web-app-title" content="Ramos Glamour" />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-G98TS5PDM3"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-
-            gtag('config', 'G-G98TS5PDM3');
-          `}
-        </Script>
       </head>
       <body className="flex min-h-screen w-full flex-col overflow-x-hidden bg-brand-bg font-sans text-foreground">
         <PushInitializer />
-        <SplashScreen />
         <CartPreservedToast />
         <Header />
         <main className="flex-1">
           {children}
         </main>
         <Footer />
+        <CookieConsentBanner />
         <ToastProvider />
         <SpeedInsights />
       </body>

@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { CheckoutConfirmationClient } from "@/components/checkout/CheckoutConfirmationClient";
+
+export const metadata: Metadata = {
+  title: "Confirmação da Encomenda",
+  robots: { index: false, follow: false },
+};
 
 type CheckoutConfirmationPageProps = {
   searchParams?: Promise<{

@@ -1,5 +1,7 @@
 "use client";
 
+import { PRODUCTION_HOSTNAMES } from "@/lib/seo";
+
 declare global {
   interface Window {
     gtag: (...args: unknown[]) => void;
@@ -9,11 +11,28 @@ declare global {
 
 export const GA_TRACKING_ID = "G-G98TS5PDM3";
 
+export const CLARITY_PROJECT_ID = "zv2gygaj9x";
+
+export const COOKIE_CONSENT_KEY = "ramos-glamour-cookie-consent";
+
+export const isProductionAnalyticsHost = (): boolean => {
+  if (typeof window === "undefined") return false;
+  return PRODUCTION_HOSTNAMES.has(window.location.hostname);
+};
+
 // Core tracking function
 export const trackEvent = (eventName: string, params?: Record<string, unknown>) => {
-  if (typeof window !== "undefined" && window.gtag) {
-    window.gtag("event", eventName, params);
+  if (typeof window === "undefined" || !window.gtag) return;
+  if (!isProductionAnalyticsHost()) return;
+
+  // Never send analytics before the visitor has accepted cookies.
+  try {
+    if (window.localStorage.getItem(COOKIE_CONSENT_KEY) !== "accepted") return;
+  } catch {
+    return;
   }
+
+  window.gtag("event", eventName, params);
 };
 
 interface AnalyticsItem {

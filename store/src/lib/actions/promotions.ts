@@ -10,6 +10,7 @@ export type PromotionWithProduct = {
   ends_at: string | null;
   products: {
     id: string;
+    slug?: string;
     name: string;
     price: number;
     product_images: { url: string; position: number }[];
@@ -27,7 +28,7 @@ export async function getStoreActivePromotions(): Promise<PromotionWithProduct[]
     .select(
       `id, product_id, promo_price, is_active, ends_at,
        products(
-         id, name, price,
+         id, slug, name, price,
          product_images(url, position),
          product_variants(id)
        )`,
